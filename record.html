@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>OJAS – Saved Records</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg,  #2b517d 0%, 	#3a2f6b 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        /* background particles removed */
+
+        /* Top-left corner logo */
+       
+        .corner-logo:hover {
+            opacity: 1;
+        }
+
+        /* Nav hide/show */
+        .header-buttons button { transition: transform 0.35s ease, opacity 0.35s ease; }
+        .header-buttons.hidden-nav { transform: translateY(-120%); opacity: 0; pointer-events: none; }
+
+        /* Decorative shapes */
+        .decor-shape { position: fixed; z-index: 0; opacity: 0.12; filter: blur(16px); pointer-events: none; }
+        .shape-top-left { top: -80px; left: -80px; width: 420px; transform: rotate(15deg); }
+        .shape-bottom-right { bottom: -100px; right: -80px; width: 520px; transform: rotate(-10deg); }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1000px;
+            margin: 60px auto;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #36669c;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin: 0;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #173a80;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #07245f;transform: translateY(-3px) scale(1.05); /* Lifts and grows slightly */
+    box-shadow: 0 10px 20px rgba(0,0,0,0.4)
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #c0392b;
+            transform: translateY(-3px) scale(1.05); /* Lifts and grows slightly */
+    box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+        }
+
+        .btn-secondary {padding:10px 20px;border-radius:6px;border:none;background:	#41a0ae;color:#fff;margin-right:8px;}
+        .btn-secondary:hover {
+            background: #4e8dd0;transform: translateY(-3px) scale(1.05); /* Lifts and grows slightly */
+    box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+        }
+
+        .records-grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .record-card {
+            background: #4176ae;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.15);
+            border-left: 5px solid #50a1ad;
+            animation: slideIn 0.5s ease-in-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .record-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #f8fafb;
+            margin: 0;
+        }
+
+        .record-date {
+            color: #161616;
+            font-size: 0.9em;
+        }
+
+        .record-prediction {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 12px 0;
+        }
+
+        .prediction-top {
+            font-weight: bold;
+            color: rgb(5, 96, 48);
+            font-size: 1.1em;
+        }
+
+        .prediction-others {
+            color: #161616;
+            font-size: 0.95em;
+            margin-top: 6px;
+        }
+
+        .record-actions {
+            text-align: right;
+            margin-top: 12px;
+        }
+
+        .empty-state {
+            background: #41a0ae;
+            padding: 60px 20px;
+            border-radius: 10px;
+            text-align: center;
+            color: #000000;
+            font-size: 1.2em;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+        }
+
+        .empty-icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        footer {
+    background: rgba(0, 0, 0, 0.2);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 40px 20px;
+    margin-top: 60px;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.8);
+    position: relative;
+    z-index: 2;
+}
+
+footer .footer-content {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+footer .footer-section {
+    margin-bottom: 20px;
+}
+
+footer .footer-section h4 {
+    color: white;
+    margin-bottom: 10px;
+    font-size: 1.1em;
+}
+
+footer .footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+footer a {
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+footer a:hover {
+    color: #4e8dd0;
+}
+
+footer .copyright {
+    font-size: 0.9em;
+    color: rgba(255, 255, 255, 0.6);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 20px;
+    margin-top: 20px;
+}
+
+.topbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            background: rgba(0,0,0,0.45);
+            z-index: 50; /* below logo (999) and buttons */
+            display: flex;
+            align-items: center;
+            pointer-events: none; /* non-interactive by default */
+        }
+        
+.topbar-inner { width: 100%; padding: 0 18px; display:flex; align-items:center; }
+        .topbar-title { color: rgba(255,255,255,0.9); font-weight:600; letter-spacing:1px; font-size:1rem; }
+        .topbar-logo { width: 100px; height:100px; display:block; margin-left:6px; z-index:999; pointer-events:auto; }
+
+    </style>
+</head>
+<body>
+
+    <div class="topbar" aria-hidden="false">
+    <div class="topbar-inner">
+        <img src="splash1.png" class="topbar-logo" alt="OJAS logo">
+    </div>
+</div>
+
+<!-- Top-left corner logo -->
+
+
+<div class="container">
+    <div class="header">
+        <h1 style="color:#000000">📋 Saved Records</h1>
+        <div class="header-buttons">
+            <button class="btn-secondary" onclick="goHome()" >Home</button>
+            <button class="btn-danger" onclick="clearAllRecords()">Clear All</button>
+        </div>
+    </div>
+
+    <div id="recordsContainer" class="records-grid">
+        <!-- Records will be loaded here -->
+    </div>
+</div>
+
+<script>
+
+    loadRecords();
+
+
+function loadRecords() {
+    const container = document.getElementById('recordsContainer');
+    const records = JSON.parse(localStorage.getItem('ojas_records') || '[]');
+
+    if (records.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <p>No saved records yet.</p>
+                <p style="font-size:0.9em;color:#000000;margin-top:10px;">Start by making predictions and saving them!</p>
+                <button class="btn-primary" onclick="window.location.href='prediction.html'" style="margin-top:20px;">Go to Prediction</button>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = records.map((rec, idx) => {
+        const preds = rec.prediction?.predictions || [];
+        const topPred = preds[0];
+        const secondPred = preds[1];
+        const thirdPred = preds[2];
+
+        let predictionsHTML = '';
+        if (topPred) {
+            predictionsHTML += `<div class="prediction-top">1. ${topPred.disease} (${(topPred.prob*100).toFixed(1)}%)</div>`;
+        }
+        if (secondPred || thirdPred) {
+            predictionsHTML += '<div class="prediction-others">';
+            if (secondPred) predictionsHTML += `2. ${secondPred.disease} (${(secondPred.prob*100).toFixed(1)}%) &nbsp;&nbsp;`;
+            if (thirdPred) predictionsHTML += `3. ${thirdPred.disease} (${(thirdPred.prob*100).toFixed(1)}%)`;
+            predictionsHTML += '</div>';
+        }
+
+        return `
+            <div class="record-card">
+                <div class="record-header">
+                    <div>
+                        <p class="record-name">${rec.name}</p>
+                        <p class="record-date">${new Date(rec.savedAt).toLocaleString()}</p>
+                    </div>
+                </div>
+                <div class="record-prediction">
+                    ${predictionsHTML}
+                </div>
+                <div class="record-actions">
+                    <button class="btn-danger" onclick="deleteRecord(${rec.id})">Delete</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function deleteRecord(id) {
+    if (!confirm('Delete this record?')) return;
+    const records = JSON.parse(localStorage.getItem('ojas_records') || '[]');
+    const filtered = records.filter(r => r.id !== id);
+    localStorage.setItem('ojas_records', JSON.stringify(filtered));
+    loadRecords();
+}
+
+function clearAllRecords() {
+    if (!confirm('Clear all saved records? This cannot be undone.')) return;
+    localStorage.removeItem('ojas_records');
+    loadRecords();
+}
+
+function goHome() {
+    window.location.href = 'index.html';
+}
+</script>
+<footer>
+<script>
+// set year
+document.getElementById('year').textContent = new Date().getFullYear();
+
+// Hide header buttons on scroll down, show on scroll up
+(function(){
+    const headerBtns = document.querySelector('.header-buttons');
+    if(!headerBtns) return;
+    let lastY = window.pageYOffset || document.documentElement.scrollTop;
+    let ticking = false; const THRESH=10;
+    function onScroll(){
+        const currentY = window.pageYOffset || document.documentElement.scrollTop;
+        if(!ticking){
+            window.requestAnimationFrame(()=>{
+                if (currentY - lastY > THRESH) headerBtns.classList.add('hidden-nav');
+                else if (lastY - currentY > THRESH) headerBtns.classList.remove('hidden-nav');
+                lastY = currentY; ticking = false;
+            });
+            ticking = true;
+        }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+})();
+</script>
+    <div class="footer-content">
+        <div class="footer-section">
+            <h4>OJAS - A Vital Health Intelligence For Public Health</h4>
+            <p>Your trusted digital health intelligence partner.</p>
+        </div>
+        
+        <div class="footer-links">
+            <a href="#about">About</a>
+            <a href="#privacy">Privacy Policy</a>
+            <a href="#terms">Terms of Service</a>
+            <a href="#contact">Contact</a>
+        </div>
+        
+        <div class="copyright">
+            <p>&copy; <span id="year"></span> Nandini Singh. All rights reserved.</p>
+            <p>OJAS is a trademark of Nandini Singh. All intellectual property rights are protected.</p>
+            <p style="font-size: 0.85em; margin-top: 10px;">Disclaimer: OJAS is a supportive digital tool and not a replacement for professional medical advice.</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // Set current year in footer
+    document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>

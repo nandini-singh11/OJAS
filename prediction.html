@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>OJAS – Prediction</title>
+    <meta charset="utf-8" />
+    <style>
+        /* Reuse main styles from index.html where needed */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg,  #2b517d 0%, 	#3a2f6b 100%); min-height:100vh; }
+        .records-button { position: fixed; top: 18px; right: 18px; z-index: 999; min-width:64px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+        .btn-primary { padding:10px 20px;border-radius:6px;border:none;background:#37cfa2;color:#000000; }
+        .btn-secondary { padding:10px 20px;border-radius:6px;border:none;background:#37cfa2;color:#000000;margin-right:8px; }
+        
+        .btn-primary:hover { background: #26a680; transform: translateY(-3px) scale(1.05); /* Lifts and grows slightly */
+    box-shadow: 0 10px 20px rgba(0,0,0,0.4);}
+        .btn-secondary:hover { background: #26a680; transform: translateY(-3px) scale(1.05); /* Lifts and grows slightly */
+    box-shadow: 0 10px 20px rgba(0,0,0,0.4); }
+
+        /* Nav hide/show */
+        .records-button { transition: transform 0.35s ease, opacity 0.35s ease; }
+        .records-button.hidden-nav { transform: translateY(-120%); opacity: 0; pointer-events: none; }
+
+       
+
+        /* background particles removed */
+
+        /* animated background removed */
+        .bg-animation { display: none; }
+
+        .prediction-wrapper { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:40px 20px; position:relative; z-index:2; }
+        .prediction-section { background: #4176ae; padding:36px; border-radius:14px; box-shadow: 0 20px 40px rgba(15,23,42,0.25); color:#232425; max-width:720px; width:95%; position:relative; overflow:hidden; }
+        .prediction-section h1 { font-size:1.6rem; margin-bottom:8px; color: #b4f6ed; }
+        .prediction-section p.lead { margin-bottom:18px; color:#000000; opacity:0.9; }
+        .box { background:transparent; padding:0; border-radius:8px; }
+        label { display:block; margin:8px 0; color:#030303; }
+        .result { margin-top:18px; padding:16px; background: linear-gradient(90deg,#f7fafc,#eef2f6); border-left:4px solid #0c894d; border-radius:8px; }
+        .decor-corner { position:absolute; right:-60px; top:-40px; width:220px; height:220px; background: radial-gradient(circle at 30% 30%, rgba(78,141,208,0.18), transparent 40%), radial-gradient(circle at 70% 70%, rgba(39,174,96,0.08), transparent 35%); transform: rotate(15deg); }
+
+         .parallax-transition {
+            transition: transform 0.40s ease-out, opacity 0.35s ease-out;
+            will-change: transform, opacity;
+        }
+
+        /* save modal */
+        #saveModal { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.5); z-index:2000; }
+        #saveModal .card { background:white; padding:20px; border-radius:8px; min-width:320px; }
+    
+        footer {
+    background: rgba(0, 0, 0, 0.2);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 40px 20px;
+    margin-top: 60px;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.8);
+    position: relative;
+    z-index: 2;
+}
+
+footer .footer-content {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+footer .footer-section {
+    margin-bottom: 20px;
+}
+
+footer .footer-section h4 {
+    color: white;
+    margin-bottom: 10px;
+    font-size: 1.1em;
+}
+
+footer .footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+footer a {
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+footer a:hover {
+    color: #4e8dd0;
+}
+
+footer .copyright {
+    font-size: 0.9em;
+    color: rgba(255, 255, 255, 0.6);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 20px;
+    margin-top: 20px;
+}
+.topbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            background: rgba(0,0,0,0.45);
+            z-index: 50; /* below logo (999) and buttons */
+            display: flex;
+            align-items: center;
+            pointer-events: none; /* non-interactive by default */
+        }
+
+.topbar-inner { width: 100%; padding: 0 18px; display:flex; align-items:center; }
+        .topbar-title { color: rgba(255,255,255,0.9); font-weight:600; letter-spacing:1px; font-size:1rem; }
+        .topbar-logo { width: 100px; height:100px; display:block; margin-left:6px; z-index:999; pointer-events:auto; }
+    </style>
+</head>
+<body>
+<div class="topbar" aria-hidden="false">
+    <div class="topbar-inner">
+        <img src="splash1.png" class="topbar-logo" alt="OJAS logo">
+    </div>
+</div>
+
+<!-- Top-right controls -->
+<button class="records-button btn-secondary" style="right:110px;" onclick="window.location.href='index.html'">Home</button>
+<button class="records-button btn-primary" style="right:18px;" onclick="window.location.href='record.html'">Records</button>
+
+<!-- background particles removed -->
+
+<div class="prediction-wrapper">
+    <div class="prediction-section">
+        <div class="decor-corner" aria-hidden="true"></div>
+        <h1>OJAS – Disease Prediction</h1>
+        <p class="lead">Select symptoms below and get quick AI-assisted predictions. Save any useful result to your records.</p>
+        <div class="box">
+            <h3>Select Symptoms</h3>
+            <label><input type="checkbox" value="fever"> Fever</label>
+            <label><input type="checkbox" value="cough"> Cough</label>
+            <label><input type="checkbox" value="fatigue"> Fatigue</label>
+            <label><input type="checkbox" value="headache"> Headache</label>
+            <label><input type="checkbox" value="breath"> Shortness of Breath</label>
+            <label><input type="checkbox" value="sore"> Sore Throat</label>
+            <label><input type="checkbox" value="bodypain"> Body Pain</label>
+            <label><input type="checkbox" value="vomiting"> Vomiting</label>
+
+            <div style="margin-top:12px;display:flex;gap:8px;">
+                <button class="btn-primary" onclick="predictDisease()">Predict Disease</button>
+                <button class="btn-secondary" onclick="window.location.href='index.html'">Back</button>
+                <button class="btn-secondary" onclick="resetForm()">Reset</button>
+            </div>
+
+            <div class="result" id="result" style="display:none;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Save modal -->
+<div id="saveModal">
+    <div class="card">
+        <h3>Save Prediction</h3>
+        <p id="saveSummary" style="font-size:0.95em;color:#333"></p>
+        <label style="display:block;margin-top:8px;">Name</label>
+        <input id="saveName" type="text" style="width:100%;padding:8px;margin-top:6px;border:1px solid #ccc;border-radius:4px;" />
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+            <button onclick="closeSaveModal()" style="background:#95a5a6;padding:8px 12px;border-radius:6px;border:none;">Cancel</button>
+            <button onclick="confirmSave()" style="background:#27ae60;color:white;padding:8px 12px;border-radius:6px;border:none;">Done</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// particle animation removed
+
+async function predictDisease(){
+    const selected = [];
+    document.querySelectorAll("input[type=checkbox]:checked").forEach(cb=>selected.push(cb.value));
+    const resultEl = document.getElementById('result'); resultEl.style.display='block'; resultEl.innerHTML='<p>Loading predictions...</p>';
+
+    const controller = new AbortController();
+    const timeout = setTimeout(()=> controller.abort(), 2500);
+    try{
+        const resp = await fetch('/api/predict', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ symptoms: selected, top_k: 3 }), signal: controller.signal
+        });
+        clearTimeout(timeout);
+        if (!resp.ok) throw new Error('API '+resp.status);
+        const data = await resp.json();
+        if (!data || !data.predictions) throw new Error('Invalid response');
+        renderPredictions(data.predictions, resultEl);
+        return;
+    }catch(err){
+        console.warn('Using local fallback', err);
+        const preds = localPredict(selected, 3);
+        renderPredictions(preds, resultEl);
+    }
+}
+
+function resetForm(){
+    document.querySelectorAll("input[type=checkbox]").forEach(cb=>cb.checked=false);
+    const r = document.getElementById('result'); r.style.display='none'; r.innerHTML='';
+}
+
+function renderPredictions(preds, container){
+    let html = '<h3>Prediction Result</h3><ol>';
+    preds.forEach(p=>{ html += `<li><b>${p.disease}</b> — ${(p.prob*100).toFixed(1)}%</li>`; });
+    html += '</ol>';
+    const topProb = preds[0]?.prob ?? 0; const secondProb = preds[1]?.prob ?? 0; const gap = topProb - secondProb;
+    if (topProb >= 0.60 && gap >= 0.15) html += `<p style="color:#27ae60;"><b>High confidence</b> — top: ${preds[0].disease} (${(topProb*100).toFixed(1)}%)</p>`;
+    else if (topProb >= 0.35 || gap >= 0.10) html += `<p style="color:#f39c12;"><b>Medium confidence</b> — consider follow-up or testing.</p>`;
+    else html += `<p style="color:#c0392b;"><b>Low confidence</b> — consult a clinician for accurate diagnosis.</p>`;
+
+    html += '<div style="margin-top:12px;display:flex;gap:8px;align-items:center;">';
+    html += '<span>Do you want to save this prediction in your record?</span>';
+    html += '<button onclick="openSaveModal()" style="margin-left:12px;background:#27ae60;color:white;padding:6px 10px;border:none;border-radius:6px;">Yes</button>';
+    html += '<button onclick="hideSaveInline()" style="margin-left:6px;background:#95a5a6;color:white;padding:6px 10px;border:none;border-radius:6px;">No</button>';
+    html += '</div>';
+
+    container.innerHTML = html;
+    window._lastPrediction = { timestamp: new Date().toISOString(), predictions: preds };
+}
+
+function openSaveModal(){
+    const modal = document.getElementById('saveModal');
+    const summary = document.getElementById('saveSummary');
+    const preds = window._lastPrediction?.predictions || [];
+    if (preds.length === 0) return alert('No prediction to save');
+    summary.textContent = `Top: ${preds[0].disease} (${(preds[0].prob*100).toFixed(1)}%), Next: ${preds[1]?.disease || '-'} `;
+    document.getElementById('saveName').value = '';
+    modal.style.display = 'flex';
+}
+function closeSaveModal(){ document.getElementById('saveModal').style.display='none'; }
+function confirmSave(){
+    const name = document.getElementById('saveName').value.trim(); if (!name) return alert('Please enter a name');
+    const rec = { id: Date.now(), name, notes:'', savedAt: new Date().toISOString(), prediction: window._lastPrediction };
+    const key = 'ojas_records'; const existing = JSON.parse(localStorage.getItem(key) || '[]'); existing.unshift(rec); localStorage.setItem(key, JSON.stringify(existing)); closeSaveModal(); alert('Record saved');
+}
+function hideSaveInline(){ const res = document.getElementById('result'); const inline = res?.querySelector('div:last-child'); if (inline && inline.textContent.includes('Do you want to save')) inline.style.display='none'; }
+
+function localPredict(symptoms, top_k=3){
+    const SYMPTOMS = ["fever","cough","fatigue","headache","breath","sore","bodypain","vomiting"];
+    const DISEASES = ["Common Cold","Flu","COVID-19","Dengue","Food Poisoning","Migraine","Bronchitis","Stomach Infection","Viral Fever","Allergy"];
+    const W = [[0,2,0,0,0,0,0,0],[2,2,2,0,0,0,0,0],[3,2,2,0,2,0,0,0],[3,0,2,2,0,0,2,0],[0,0,2,0,0,0,0,3],[0,0,0,3,0,0,0,0],[0,2,0,0,2,2,0,0],[0,0,2,0,0,0,2,2],[2,0,2,0,0,0,0,0],[0,0,0,0,0,0,0,0]];
+    const B = [0.1,0.15,0.12,0.08,0.05,0.02,0.07,0.03,0.09,0.01]; const temperature = 0.7;
+    const vec = SYMPTOMS.map(s => symptoms.includes(s) ? 1 : 0);
+    const scores = W.map((row, di) => { let s=0; for (let i=0;i<row.length;i++) s+=row[i]*vec[i]; s+=B[di]; return s; });
+    const exp = scores.map(x=>Math.exp(x/temperature)); const sum = exp.reduce((a,b)=>a+b,0)||1e-9; const probs = exp.map(e=>e/sum);
+    const paired = probs.map((p,i)=>({i,p})); paired.sort((a,b)=>b.p-a.p); return paired.slice(0, top_k).map(x=>({ disease: DISEASES[x.i], prob: x.p }));
+}
+</script>
+<footer>
+    <div class="footer-content">
+        <div class="footer-section">
+            <h4>OJAS - A Vital Health Intelligence For Public Health</h4>
+            <p>Your trusted digital health intelligence partner.</p>
+        </div>
+        
+        <div class="footer-links">
+            <a href="#about">About</a>
+            <a href="#privacy">Privacy Policy</a>
+            <a href="#terms">Terms of Service</a>
+            <a href="#contact">Contact</a>
+        </div>
+        
+        <div class="copyright">
+            <p>&copy; <span id="year"></span> Nandini Singh. All rights reserved.</p>
+            <p>OJAS is a trademark of Nandini Singh. All intellectual property rights are protected.</p>
+            <p style="font-size: 0.85em; margin-top: 10px;">Disclaimer: OJAS is a supportive digital tool and not a replacement for professional medical advice.</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // Set current year in footer
+    document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+<script>
+// Hide/show nav on scroll (prediction page)
+(function(){
+    const navs = document.querySelectorAll('.records-button');
+    let lastY = window.pageYOffset || document.documentElement.scrollTop;
+    let ticking = false;
+    const THRESH = 10;
+    function onScroll(){
+        const currentY = window.pageYOffset || document.documentElement.scrollTop;
+        if (!ticking) {
+            window.requestAnimationFrame(()=>{
+                if (currentY - lastY > THRESH) navs.forEach(n=>n.classList.add('hidden-nav'));
+                else if (lastY - currentY > THRESH) navs.forEach(n=>n.classList.remove('hidden-nav'));
+                lastY = currentY;
+                ticking = false;
+            });
+            ticking = true;
+        }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+}
+// Parallax + fade on scroll for main elements
+(function(){
+    // Include features so they also get the parallax + fade effect; keep logo/buttons static
+    const selectors = ['#predictionPage', '.prediction-section', 'footer'];
+    const elements = [];
+    selectors.forEach(sel => {
+        document.querySelectorAll(sel).forEach(el => {
+            // skip if not visible
+            if (!el) return;
+            el.classList.add('parallax-transition');
+            let factor = 20; // default movement factor in px
+            if (el.classList && el.classList.contains('prediction-section')) factor = 36;
+            if (el.classList && el.classList.contains('footer')) factor = 12;
+            if (el.id === 'predictionPage') factor = 18;
+            elements.push({ el, factor });
+        });
+    });
+
+    let ticking = false;
+    function update() {
+        const winH = window.innerHeight || document.documentElement.clientHeight;
+        elements.forEach(({el, factor})=>{
+            const rect = el.getBoundingClientRect();
+            const centerOffset = (rect.top + rect.height/2) - (winH/2);
+            const normalized = centerOffset / (winH/2); // -1 .. 1
+            const translate = -normalized * factor;
+            // apply transform and opacity
+            el.style.transform = `translateY(${translate}px)`;
+            const opacity = 1 - Math.min(1, Math.abs(normalized) * 0.9);
+            el.style.opacity = opacity;
+        });
+        ticking = false;
+    }
+
+    function onScroll(){ if (!ticking) { requestAnimationFrame(update); ticking = true; } }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    // initial update
+    update();
+})());
+</script>
+</body>
+</html>
